@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set pack = view.pack %}
+{% set batch = pack.batch %}
+{% block title %}Pack {{ pack.uid }} · MedTrace{% endblock %}
+{% block content %}
+<h1>{{ batch.medicine.display_name }}</h1>
+
+{% for a in view.alerts %}
+<div class="alert {{ a.level.value }}">{{ a.message }}</div>
+{% endfor %}
+
+{% if view.decoded %}
+<div class="decoded">
+  <div class="decoded-head"><span class="badge received">Signature verified</span> Decoded from the sticker</div>
+  <dl class="summary">
+    <dt>Batch no.</dt><dd class="big">{{ view.decoded.batch_no }}</dd>
+    <dt>Mfg</dt><dd>{{ view.decoded.mfg_display }}</dd>
+    <dt>Expiry</dt><dd>{{ view.decoded.exp_display }}</dd>
+    <dt>MRP</dt><dd>&#8377;{{ view.decoded.mrp_rupees }}</dd>
+    <dt>Units</dt><dd>{{ view.decoded.units }}</dd>
+  </dl>
+  <p class="small muted">These fields are encoded inside the QR, so billing can be filled in even without a connection.</p>
+</div>
+{% endif %}
+
+<dl class="summary">
+  <dt>Pack ID</dt><dd class="mono">{{ pack.uid }}</dd>
+  <dt>Status</dt><dd><span class="badge {{ pack.status.value }}">{{ pack.status.value }}</span></dd>
+  <dt>Batch no.</dt><dd class="big">{{ batch.batch_no }}</dd>
+  <dt>Expiry</dt><dd>{{ batch.expiry_date.strftime('%d %b %Y') }}</dd>
+  <dt>MRP</dt><dd>&#8377;{{ batch.mrp_rupees }}</dd>
+  <dt>Units per pack</dt><dd>{{ batch.units_per_pack }}</dd>
+  <dt>Manufacturer</dt><dd>{{ batch.medicine.manufacturer }}</dd>
+  {% if pack.dispense %}
+  <dt>Dispensed to</dt><dd>{{ pack.dispense.patient_ref }} on {{ pack.dispense.dispensed_at.strftime('%d %b %Y %H:%M') }}</dd>
+  {% endif %}
+</dl>
+
+{% if view.can_receive %}
+<form method="post" action="/packs/{{ pack.uid }}/receive" class="form">
+  <input type="hidden" name="actor" value="pharmacist">
+  <button class="btn primary">Receive into pharmacy stock</button>
+</form>
+{% endif %}
+
+{% if view.can_dispense %}
+<form method="post" action="/packs/{{ pack.uid }}/dispense" class="form">
+  <label>Patient OPD / prescription no.
+    <input name="patient_ref" required pattern="[A-Za-z0-9\-/]+" placeholder="OPD-2026-0142" autofocus>
+  </label>
+  <input type="hidden" name="actor" value="pharmacist">
+  <button class="btn primary">Dispense</button>
+</form>
+{% endif %}
+
+<a class="btn" href="/scan">Scan next</a>
+
+<h2>History</h2>
+<ol class="history">
+  {% for e in pack.events %}
+  <li><span class="mono">{{ e.created_at.strftime('%d %b %H:%M') }}</span> {{ e.event.value }}{% if e.actor %} by {{ e.actor }}{% endif %}{% if e.note %} ({{ e.note }}){% endif %}</li>
+  {% endfor %}
+</ol>
+{% endblock %}

@@ -1,0 +1,21 @@
+# One-click deploy on Render (free plan). See README "Live demo on Render".
+services:
+  - type: web
+    name: medtrace
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    startCommand: uvicorn medtrace.main:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Render sets RENDER_EXTERNAL_URL itself; it becomes the address inside every QR.
+      - key: MEDTRACE_SIGNING_KEY
+        generateValue: true
+      - key: MEDTRACE_SESSION_SECRET
+        generateValue: true
+      - key: MEDTRACE_STAFF_PIN
+        sync: false # Render asks you to type a PIN during setup
+      - key: MEDTRACE_SEED_DEMO_DATA
+        value: "true"

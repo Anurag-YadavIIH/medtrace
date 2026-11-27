@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Problem · MedTrace{% endblock %}
+{% block content %}
+<h1>That didn't work</h1>
+<div class="alert danger">{{ message }}</div>
+<p class="muted small mono">{{ code }}</p>
+<button class="btn" onclick="history.back()">Go back</button>
+<a class="btn" href="/scan">Scan again</a>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Recall impact · MedTrace{% endblock %}
+{% block content %}
+<h1>Recall: {{ impact.batch.medicine.brand_name }} batch {{ impact.batch.batch_no }}</h1>
+<div class="alert danger">{{ impact.reason }} ({{ impact.source }})</div>
+
+<div class="tiles">
+  <div class="tile"><strong>{{ impact.quarantined|length }}</strong><span>packs pulled from stock</span></div>
+  <div class="tile"><strong>{{ impact.dispensed|length }}</strong><span>patients to contact</span></div>
+</div>
+
+<h2>Patients who received this batch</h2>
+{% if impact.dispensed %}
+<table>
+  <thead><tr><th>Patient ref</th><th>Pack</th><th>Dispensed</th></tr></thead>
+  <tbody>
+  {% for i in impact.dispensed %}
+    <tr><td><strong>{{ i.patient_ref }}</strong></td><td class="mono">{{ i.uid }}</td><td>{{ i.dispensed_at.strftime('%d %b %Y') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No packs from this batch were dispensed.</p>
+{% endif %}
+
+<h2>Quarantined packs</h2>
+<p class="muted">Remove these from the shelf and return them to the supplier.</p>
+<p class="mono">{% for i in impact.quarantined %}{{ i.uid }}{{ ', ' if not loop.last }}{% else %}None{% endfor %}</p>
+{% endblock %}

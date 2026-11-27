@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Scan · MedTrace{% endblock %}
+{% block head %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+{% endblock %}
+{% block content %}
+<h1>Scan a sticker</h1>
+
+<form method="get" action="/scan/resolve" id="scan-form" class="form">
+  <label>USB scanner or typed pack ID
+    <input name="raw" id="raw" autofocus autocomplete="off" placeholder="Scan now, or type e.g. 7K2M9XQ4TB" required>
+  </label>
+  <button class="btn primary" type="submit">Look up</button>
+</form>
+
+<h2>Phone camera</h2>
+<button class="btn" id="start-camera" type="button">Start camera</button>
+<div id="reader" class="reader"></div>
+<p class="muted small">The camera works on https or localhost. A USB barcode scanner works everywhere: it types the code and presses Enter.</p>
+<div class="alert ok small"><strong>Quickest on a phone:</strong> you are signed in, so you can also scan any sticker with the phone's normal camera app. It opens the pharmacist screen for that pack.</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("start-camera").addEventListener("click", () => {
+    if (typeof Html5Qrcode === "undefined") {
+      alert("Camera library did not load. Check the internet connection.");
+      return;
+    }
+    const reader = new Html5Qrcode("reader");
+    reader.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 220 },
+      (text) => {
+        reader.stop();
+        document.getElementById("raw").value = text;
+        document.getElementById("scan-form").submit();
+      },
+      () => {}
+    );
+  });
+</script>
+{% endblock %}

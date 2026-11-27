@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Stock entry · MedTrace{% endblock %}
+{% block content %}
+<h1>Stock entry</h1>
+<p class="muted">Copy the details from the pack. You will review them before stickers are printed.</p>
+
+{% if errors %}
+<div class="alert danger"><strong>Please fix:</strong>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="/stock/review" class="form">
+  <fieldset>
+    <legend>Medicine</legend>
+    <label>Existing medicine
+      <select name="medicine_id" id="medicine_id">
+        <option value="">+ New medicine (fill in below)</option>
+        {% for m in medicines %}
+        <option value="{{ m.id }}" {{ 'selected' if values.get('medicine_id') == m.id|string }}>{{ m.display_name }} ({{ m.manufacturer }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div id="new-medicine" class="grid2">
+      <label>Brand name <input name="brand_name" value="{{ values.get('brand_name', '') }}"></label>
+      <label>Generic name <input name="generic_name" value="{{ values.get('generic_name', '') }}"></label>
+      <label>Strength <input name="strength" placeholder="500 mg / 30 ml" value="{{ values.get('strength', '') }}"></label>
+      <label>Form <input name="form" placeholder="Tablet, Syrup, Drops" value="{{ values.get('form', '') }}"></label>
+      <label class="span2">Manufacturer <input name="manufacturer" value="{{ values.get('manufacturer', '') }}"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Batch</legend>
+    <div class="grid2">
+      <label>Batch no. <input name="batch_no" required value="{{ values.get('batch_no', '') }}" autocapitalize="characters"></label>
+      <label>MRP per pack (&#8377;) <input name="mrp" type="number" step="0.01" min="0" required value="{{ values.get('mrp', '') }}"></label>
+      <label>Mfg date <input name="mfg_date" type="date" required value="{{ values.get('mfg_date', '') }}"></label>
+      <label>Expiry date <input name="expiry_date" type="date" required value="{{ values.get('expiry_date', '') }}"></label>
+      <label>Units per pack <input name="units_per_pack" type="number" min="1" required value="{{ values.get('units_per_pack', '') }}"></label>
+      <label>Number of packs <input name="pack_count" type="number" min="1" max="500" required value="{{ values.get('pack_count', '') }}"></label>
+      <label class="span2">Entered by <input name="actor" value="{{ values.get('actor', 'clinic') }}"></label>
+    </div>
+  </fieldset>
+
+  <button type="submit" class="btn primary">Review</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Hide the new-medicine fields when an existing medicine is picked.
+  const select = document.getElementById("medicine_id");
+  const block = document.getElementById("new-medicine");
+  const sync = () => { block.hidden = select.value !== ""; };
+  select.addEventListener("change", sync);
+  sync();
+</script>
+{% endblock %}

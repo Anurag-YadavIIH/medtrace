@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.brand_name }} · Medicine information{% endblock %}
+{% block nav %}{% endblock %}
+{% block main_class %}container narrow{% endblock %}
+{% block content %}
+<p class="eyebrow">Medicine information</p>
+<h1>{{ medicine.brand_name }} {{ medicine.strength }}</h1>
+<p class="muted">{{ medicine.generic_name }} · {{ medicine.form }} · {{ medicine.manufacturer }}</p>
+
+{% for a in alerts %}
+  {% if a.level.value == 'danger' %}
+  <div class="alert danger big"><strong>Do not use this medicine.</strong> {{ a.message }}. Contact your clinic or pharmacist.</div>
+  {% elif a.level.value == 'warning' %}
+  <div class="alert warning">{{ a.message }}</div>
+  {% endif %}
+{% endfor %}
+
+{% if not verified %}
+<div class="alert warning">We could not verify this sticker. If you did not get this medicine from your clinic, ask your pharmacist.</div>
+{% endif %}
+
+<dl class="summary">
+  <dt>Batch</dt><dd>{{ pack.batch.batch_no }}</dd>
+  <dt>Expiry</dt><dd>{{ pack.batch.expiry_date.strftime('%b %Y') }}</dd>
+</dl>
+
+<section class="info"><h2>Uses</h2><p>{{ medicine.uses or 'Not available.' }}</p></section>
+<section class="info"><h2>How to take</h2><p>{{ medicine.dosage or 'Follow your prescription.' }}</p></section>
+<section class="info"><h2>Possible side effects</h2><p>{{ medicine.side_effects or 'Not available.' }}</p></section>
+<section class="info"><h2>Warnings</h2><p>{{ medicine.warnings or 'Not available.' }}</p></section>
+
+<section class="info source">
+  <h2>Where this information comes from</h2>
+  <p>{{ medicine.info_source or 'Not stated.' }}{% if medicine.info_source_url and medicine.info_source_url.startswith('https://') %} <a href="{{ medicine.info_source_url }}" rel="noopener">View the official label</a>.{% endif %}</p>
+  {% if medicine.info_reviewed_at %}
+  <p class="small">Checked by {{ medicine.info_reviewed_by }}, clinic pharmacist, on {{ medicine.info_reviewed_at.strftime('%d %b %Y') }}.</p>
+  {% else %}
+  <p class="small">Not yet checked by a pharmacist.</p>
+  {% endif %}
+  <p class="small">More from a trusted public source: <a href="https://medlineplus.gov/druginformation.html" rel="noopener">MedlinePlus drug information</a> (U.S. National Library of Medicine).</p>
+</section>
+
+<p class="small muted">Always follow your doctor's prescription. This page does not replace medical advice.</p>
+{% endblock %}

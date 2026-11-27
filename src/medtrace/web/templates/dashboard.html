@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="tiles">
+  <a class="tile" href="/stock/new"><strong>1. Stock entry</strong><span>Type it once, print a sticker per pack</span></a>
+  <a class="tile" href="/scan"><strong>2. Scan</strong><span>Receive and dispense without typing</span></a>
+  <a class="tile" href="/recalls"><strong>3. Recalls</strong><span>Quarantine a batch, find affected patients</span></a>
+</div>
+
+<h2>Recent batches</h2>
+{% if batches %}
+<table>
+  <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry</th><th>MRP</th><th></th></tr></thead>
+  <tbody>
+  {% for b in batches %}
+    <tr class="{{ 'row-danger' if b.is_recalled }}">
+      <td>{{ b.medicine.display_name }}</td>
+      <td>{{ b.batch_no }}{% if b.is_recalled %} <span class="badge danger">recalled</span>{% endif %}</td>
+      <td>{{ b.expiry_date.strftime('%b %Y') }}</td>
+      <td>&#8377;{{ b.mrp_rupees }}</td>
+      <td><a href="/batches/{{ b.id }}/labels">Stickers</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No stock yet. Start with a <a href="/stock/new">stock entry</a>.</p>
+{% endif %}
+{% endblock %}

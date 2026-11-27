@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Staff sign in · MedTrace{% endblock %}
+{% block main_class %}container narrow{% endblock %}
+{% block content %}
+<h1>Staff sign in</h1>
+<p class="muted">Clinic and pharmacy staff only. Patients do not need to sign in: scanning a sticker opens the medicine page directly.</p>
+{% if error %}<div class="alert danger">{{ error }}</div>{% endif %}
+<form method="post" action="/login" class="form">
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>Staff PIN
+    <input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
+  </label>
+  <button class="btn primary">Sign in</button>
+</form>
+<p class="small muted">Tip for pharmacists: sign in once on your phone. After that, scanning any sticker with the normal camera app opens the pharmacist screen.</p>
+{% endblock %}

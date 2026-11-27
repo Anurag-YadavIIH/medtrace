@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.brand_name }} info · MedTrace{% endblock %}
+{% block content %}
+<h1>{{ medicine.display_name }}</h1>
+<p class="muted">{{ medicine.generic_name }} · {{ medicine.manufacturer }}</p>
+
+<form method="post" action="/medicines/{{ medicine.id }}/lookup" class="inline">
+  <button class="btn">Fill from official FDA label</button>
+</form>
+<p class="small muted">Looks up "{{ medicine.generic_name }}" in the U.S. FDA label database (openFDA). Indian names such as paracetamol are matched to their U.S. names.</p>
+
+{% if notice %}<div class="alert warning">{{ notice }}</div>{% endif %}
+{% if errors %}<div class="alert danger">{% for e in errors %}{{ e }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+
+<form method="post" action="/medicines/{{ medicine.id }}" class="form">
+  <label>Uses <textarea name="uses" rows="4">{{ values.get('uses', '') }}</textarea></label>
+  <label>How to take <textarea name="dosage" rows="4">{{ values.get('dosage', '') }}</textarea></label>
+  <label>Possible side effects <textarea name="side_effects" rows="4">{{ values.get('side_effects', '') }}</textarea></label>
+  <label>Warnings <textarea name="warnings" rows="4">{{ values.get('warnings', '') }}</textarea></label>
+  <label>Source <input name="info_source" required minlength="3" value="{{ values.get('info_source', '') }}" placeholder="Package insert, or U.S. FDA label"></label>
+  <label>Source link (optional) <input name="info_source_url" value="{{ values.get('info_source_url', '') }}" placeholder="https://..."></label>
+  <label>Reviewed by (pharmacist name) <input name="reviewed_by" required minlength="2"></label>
+  <button class="btn primary">Save reviewed information</button>
+</form>
+{% endblock %}

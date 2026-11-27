@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: medtrace
+      POSTGRES_PASSWORD: medtrace
+      POSTGRES_DB: medtrace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medtrace"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      MEDTRACE_DATABASE_URL: postgresql+psycopg://medtrace:medtrace@db:5432/medtrace
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Review entry · MedTrace{% endblock %}
+{% block content %}
+<h1>Check before printing</h1>
+<div class="alert warning">These details will be printed on <strong>{{ entry.pack_count }}</strong> stickers. Compare them with the pack.</div>
+
+<dl class="summary">
+  <dt>Medicine</dt><dd>{{ medicine.display_name }}</dd>
+  <dt>Generic</dt><dd>{{ medicine.generic_name }}</dd>
+  <dt>Manufacturer</dt><dd>{{ medicine.manufacturer }}</dd>
+  <dt>Batch no.</dt><dd class="big">{{ entry.batch_no }}</dd>
+  <dt>Mfg date</dt><dd>{{ entry.mfg_date.strftime('%d %b %Y') }}</dd>
+  <dt>Expiry</dt><dd class="big">{{ entry.expiry_date.strftime('%d %b %Y') }}</dd>
+  <dt>MRP per pack</dt><dd>&#8377;{{ '%.2f'|format(entry.mrp) }}</dd>
+  <dt>Units per pack</dt><dd>{{ entry.units_per_pack }}</dd>
+  <dt>Packs (stickers)</dt><dd class="big">{{ entry.pack_count }}</dd>
+</dl>
+
+<form method="post" action="/stock" class="inline">
+  {% for name, value in form.items() %}
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+  {% endfor %}
+  <button type="submit" class="btn primary">Confirm and print stickers</button>
+</form>
+<button class="btn" onclick="history.back()">Go back and edit</button>
+{% endblock %}

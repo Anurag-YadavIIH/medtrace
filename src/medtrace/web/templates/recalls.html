@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Recalls · MedTrace{% endblock %}
+{% block content %}
+<h1>Recalls</h1>
+<p class="muted">Check the monthly CDSCO NSQ and recall alerts, then record any batch you hold.</p>
+
+<form method="post" action="/recalls" class="form" onsubmit="return confirm('Recall this batch? All packs in stock will be quarantined.');">
+  <label>Batch
+    <select name="batch_id" required>
+      <option value="">Choose a batch</option>
+      {% for b in batches %}
+      <option value="{{ b.id }}">{{ b.batch_no }} · {{ b.medicine.display_name }} · exp {{ b.expiry_date.strftime('%m/%Y') }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Reason <input name="reason" required minlength="3" placeholder="Not of standard quality: dissolution failure"></label>
+  <label>Source <input name="source" required minlength="3" placeholder="CDSCO NSQ alert, Oct 2026"></label>
+  <input type="hidden" name="actor" value="admin">
+  <button class="btn danger">Recall batch</button>
+</form>
+
+<h2>Recorded recalls</h2>
+{% if recalls %}
+<table>
+  <thead><tr><th>Batch</th><th>Medicine</th><th>Source</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  {% for r in recalls %}
+    <tr>
+      <td>{{ r.batch.batch_no }}</td>
+      <td>{{ r.batch.medicine.display_name }}</td>
+      <td>{{ r.source }}</td>
+      <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+      <td><a href="/recalls/{{ r.id }}">Impact</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No recalls recorded.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Stickers {{ batch.batch_no }} · MedTrace{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1>Stickers: {{ batch.medicine.display_name }}, batch {{ batch.batch_no }}</h1>
+  <p class="muted">{{ labels|length }} sticker{{ 's' if labels|length != 1 }}. Sized for 38 &times; 25 mm labels. Use your printer's "actual size" setting.</p>
+  <button class="btn primary" onclick="window.print()">Print</button>
+  <a class="btn" href="/">Done</a>
+</div>
+
+<section class="sheet">
+  {% for item in labels %}
+  <div class="label">
+    <div class="qr">{{ item.svg|safe }}</div>
+    <div class="label-text">
+      <strong>{{ batch.medicine.brand_name }} {{ batch.medicine.strength }}</strong>
+      <span>B: {{ batch.batch_no }}</span>
+      <span>EXP: {{ batch.expiry_date.strftime('%m/%Y') }}</span>
+      <span>MRP: &#8377;{{ batch.mrp_rupees }}</span>
+      <span class="uid">{{ item.pack.uid }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+{% if labels %}
+<details class="no-print reprint">
+  <summary>Reprint a damaged sticker</summary>
+  <p class="muted">Reprints keep the same pack ID, so stock counts stay correct.</p>
+  {% for item in labels %}
+  <form method="post" action="/packs/{{ item.pack.uid }}/reprint" class="inline">
+    <button class="btn small" {{ 'disabled' if item.pack.status.value == 'dispensed' }}>{{ item.pack.uid }}</button>
+  </form>
+  {% endfor %}
+</details>
+{% endif %}
+{% endblock %}

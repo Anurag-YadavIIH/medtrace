@@ -38,7 +38,7 @@ When medicines arrive at a clinic, staff copy the name, batch number, dates and 
 ## Live demo on Render (free)
 
 1. Push this repository to GitHub.
-2. Open `https://render.com/deploy?repo=https://github.com/<you>/medtrace`, sign in with GitHub, and click **Apply**. Render reads [render.yaml](render.yaml).
+2. Open `https://render.com/deploy?repo=https://github.com/Anurag-YadavIIH/medtrace`, sign in with GitHub, and click **Apply**. Render reads [render.yaml](render.yaml).
 3. When asked for `MEDTRACE_STAFF_PIN`, type a PIN of your choice. Signing and session keys are generated for you.
 4. After a few minutes Render shows the address, for example `https://medtrace-xxxx.onrender.com`. It is printed into every QR automatically.
 

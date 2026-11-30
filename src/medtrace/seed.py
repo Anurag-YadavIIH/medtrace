@@ -11,6 +11,7 @@ label, reviewed by a pharmacist, before real use.
 from datetime import date
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from medtrace.db import transaction
@@ -57,7 +58,18 @@ def demo_uid(n: int) -> str:
 
 
 def seed_demo_data(session: Session) -> None:
-    """Insert demo medicines and stock into an empty database. Does nothing otherwise."""
+    """Insert demo medicines and stock into an empty database. Does nothing otherwise.
+
+    If another server instance seeds at the same moment, the unique pack IDs make one of
+    the two inserts fail; that one simply leaves the other's data in place.
+    """
+    try:
+        _insert_demo(session)
+    except IntegrityError:
+        session.rollback()
+
+
+def _insert_demo(session: Session) -> None:
     with transaction(session):
         if session.scalar(select(Medicine.id).limit(1)) is not None:
             return

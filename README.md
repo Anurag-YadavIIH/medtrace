@@ -8,9 +8,9 @@ A web app that puts a signed QR sticker on every medicine pack, so pharmacists s
 
 - **What:** Clinic staff type in each stock delivery once and print one small QR sticker per pack. A signed-in pharmacist scans it with a phone camera to receive and dispense. Anyone else who scans the same sticker gets the patient page.
 - **Problem:** Medicines are entered by hand at every step, batch numbers get missed, and when a batch is recalled nobody can tell which patients received it.
-- **Result:** A working prototype covering stock entry, sticker printing, scanning with decoding, dispensing, batch recall with a patient report, and a patient page whose text comes from the official FDA label after pharmacist review. 59 automated tests pass with 98% coverage.
+- **Result:** A working prototype covering stock entry, sticker printing, scanning with decoding, dispensing, batch recall with a patient report, and a patient page whose text comes from the official FDA label after pharmacist review. 62 automated tests pass with 98% coverage, and the full flow is checked against PostgreSQL.
 - **How:** Each QR holds a URL with the pack ID, all billing fields encoded (batch, mfg, expiry, MRP, units) and an HMAC signature, at QR version 6 so it stays readable on a 25 mm sticker.
-- **Built with:** Python, FastAPI, SQLAlchemy 2, PostgreSQL / SQLite, Pydantic, Jinja2, openFDA API, pytest, Ruff, mypy (strict), Docker, GitHub Actions, Render.
+- **Built with:** Python, FastAPI, SQLAlchemy 2, PostgreSQL / SQLite, Pydantic, Jinja2, openFDA API, pytest, Ruff, mypy (strict), Docker, GitHub Actions, Vercel, Neon.
 
 ![Sticker sheet with 6 demo QR stickers](docs/images/labels.png)
 *One stock entry prints one sticker per pack, each with its own ID, sized for 38 x 25 mm labels.*
@@ -35,18 +35,48 @@ When medicines arrive at a clinic, staff copy the name, batch number, dates and 
 
 ![Recall impact report](docs/images/recall.png)
 
-## Live demo on Render (free)
+## Run it on your laptop
 
-1. Push this repository to GitHub.
-2. Open `https://render.com/deploy?repo=https://github.com/Anurag-YadavIIH/medtrace`, sign in with GitHub, and click **Apply**. Render reads [render.yaml](render.yaml).
-3. When asked for `MEDTRACE_STAFF_PIN`, type a PIN of your choice. Signing and session keys are generated for you.
-4. After a few minutes Render shows the address, for example `https://medtrace-xxxx.onrender.com`. It is printed into every QR automatically.
+Requires Python 3.11 or newer.
 
-The free server sleeps after 15 minutes without traffic and takes about a minute to wake, and its database resets on restart. Demo stock (`PCM-DEMO-01`, `AMX-DEMO-02`, pack IDs from `DEM0000001`) is recreated each time, so printed demo stickers keep working. Follow [docs/DEMO.md](docs/DEMO.md) for a 10-minute walkthrough.
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/Anurag-YadavIIH/medtrace
+cd medtrace
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m medtrace --lan
+```
+
+**macOS or Linux**
+
+```bash
+git clone https://github.com/Anurag-YadavIIH/medtrace
+cd medtrace
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m medtrace --lan
+```
+
+Open the address it prints (for example `http://192.168.1.5:8000`) and sign in with PIN `1234`. With `--lan`, phones on the same Wi-Fi can open it too, and every QR points at your laptop, so the phone camera opens the stickers. Without `--lan` it runs at `http://localhost:8000` for your laptop only. If Windows asks about the firewall, allow access on private networks.
+
+## Live on Vercel (real time, free)
+
+1. Go to [vercel.com/new](https://vercel.com/new), import `Anurag-YadavIIH/medtrace` and click **Deploy**. Vercel finds `index.py` by itself.
+2. The first visit shows a "MedTrace needs setting up" page. That is expected.
+3. In the project, open **Storage**, add **Neon** (free plan) and connect it to the project. This sets `DATABASE_URL`, so every phone sees the same live data.
+4. In **Settings > Environment Variables** add `MEDTRACE_SIGNING_KEY` and `MEDTRACE_SESSION_SECRET` (long random text each) and `MEDTRACE_STAFF_PIN` (a PIN only staff know).
+5. **Deployments > Redeploy**. Open the `.vercel.app` address and sign in.
+
+The address goes inside every QR automatically. Keep the signing key safe: if it changes, printed stickers stop verifying. Demo stock (`PCM-DEMO-01`, `AMX-DEMO-02`, pack IDs from `DEM0000001`) is created on first start. Follow [docs/DEMO.md](docs/DEMO.md) for a 10-minute walkthrough.
+
+[render.yaml](render.yaml) still deploys the same app to Render if you prefer it, but its free server sleeps and resets its data.
 
 ## Why you can trust it
 
-59 tests cover the business rules at the service layer and every page and endpoint over HTTP, with 98% line and branch coverage enforced at 85% minimum ([tests/](tests/)). They include stickers with any field changed, forged signatures, genuine stickers moved to another batch, dispensing before receiving or twice, expired and recalled stock, sign-in and safe redirects, the openFDA lookup (with a fake server), and a check that the patient page never shows patient data. `mypy --strict` and Ruff pass, and CI runs the same checks. I decoded a printed demo sticker with OpenCV's QR reader and it opened the pharmacist screen.
+62 tests cover the business rules at the service layer and every page and endpoint over HTTP, with 98% line and branch coverage enforced at 85% minimum ([tests/](tests/)). They include stickers with any field changed, forged signatures, genuine stickers moved to another batch, dispensing before receiving or twice, expired and recalled stock, sign-in and safe redirects, the openFDA lookup (with a fake server), and a check that the patient page never shows patient data. `mypy --strict` and Ruff pass, and CI runs the same checks. I decoded a printed demo sticker with OpenCV's QR reader and it opened the pharmacist screen.
 
 ## Worth a closer look
 
@@ -57,18 +87,6 @@ The free server sleeps after 15 minutes without traffic and takes about a minute
 **Human in the loop for medical text.** The FDA label only pre-fills the form. Nothing reaches patients until a pharmacist saves it under their name, because openFDA itself warns against relying on its data without review.
 
 **One QR per pack** makes patient-level recall tracing possible ([ADR 0002](docs/adr/0002-one-qr-per-pack.md)), and a **state machine** in [domain/models.py](src/medtrace/domain/models.py) stops illegal moves like dispensing a pack never received.
-
-## Quick start (local)
-
-Requires Python 3.11 or newer.
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
-make check   # lint, strict type check, tests
-make run     # http://localhost:8000, staff PIN 1234 unless set in .env
-```
 
 ## Repository map
 
@@ -81,11 +99,12 @@ make run     # http://localhost:8000, staff PIN 1234 unless set in .env
 | `src/medtrace/web/` | Pages, templates and sticker CSS |
 | `tests/` | Service, QR, label lookup and HTTP tests |
 | `docs/` | Architecture, decision records, demo script |
-| `render.yaml` | One-click Render deploy |
+| `index.py`, `vercel.json` | Vercel entrypoint and function settings |
+| `render.yaml` | Optional Render deploy |
 
 ## Status and limitations
 
-Working: everything above, on SQLite and PostgreSQL, deployable to Render's free plan.
+Working: everything above, on SQLite and PostgreSQL, on a laptop, Vercel or Render.
 
 Not done yet:
 - One shared staff PIN, not per-user logins and roles.

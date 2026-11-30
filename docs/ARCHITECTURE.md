@@ -187,6 +187,12 @@ Errors use one shape: `{"error": {"code": "pack_recalled", "message": "..."}}` w
 | SignatureError | 422 | Forged or altered sticker |
 | ValidationError | 422 | Expiry before mfg date |
 
+## 3.7 Hosting (ADR 0004)
+
+Laptop: SQLite, `python -m medtrace --lan`. Live demo: Vercel runs the app as one function
+from `index.py`, with Neon Postgres from the Vercel Marketplace for shared, real-time data.
+Render remains an option through `render.yaml`.
+
 ## 4. Scale and reliability
 
 * One clinic generates a few thousand rows a month. A single PostgreSQL instance handles

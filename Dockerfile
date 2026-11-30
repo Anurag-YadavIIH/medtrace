@@ -5,7 +5,7 @@ RUN python -m venv /venv
 ENV PATH="/venv/bin:$PATH"
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install --no-cache-dir ".[postgres]"
+RUN pip install --no-cache-dir .
 
 # ---- runtime stage: small image, non-root user ----
 FROM python:3.12-slim

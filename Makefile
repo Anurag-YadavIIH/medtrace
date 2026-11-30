@@ -1,4 +1,4 @@
-.PHONY: install run test lint format typecheck check docker clean
+.PHONY: install run run-lan test lint format typecheck check docker clean
 
 install:  ## Create a dev environment
 	pip install -e ".[dev]"
@@ -6,6 +6,9 @@ install:  ## Create a dev environment
 
 run:  ## Start the app with auto-reload on http://localhost:8000
 	uvicorn medtrace.main:create_app --factory --reload
+
+run-lan:  ## Serve phones on the same Wi-Fi too (QRs point at this laptop)
+	python -m medtrace --lan
 
 test:  ## Run tests with coverage (fails under 85%)
 	pytest

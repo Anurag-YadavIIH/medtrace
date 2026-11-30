@@ -270,3 +270,43 @@ def test_saving_info_rejects_non_https_links(client: TestClient) -> None:
         },
     )
     assert resp.status_code == 422
+
+
+# ---------- Hosting: laptop, Render, Vercel ----------
+
+
+def test_host_variables_are_picked_up(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from medtrace.config import Settings
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "medtrace-demo.vercel.app")
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@db.example/neondb?sslmode=require")
+    s = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert s.public_base_url == "https://medtrace-demo.vercel.app"
+    assert s.database_url == "postgresql+psycopg://u:p@db.example/neondb?sslmode=require"
+    assert s.public_deployment and s.uses_https
+
+    monkeypatch.delenv("DATABASE_URL")
+    assert Settings(_env_file=None).database_url == "sqlite:////tmp/medtrace.db"  # type: ignore[call-arg]
+    monkeypatch.delenv("VERCEL")
+    assert Settings(_env_file=None).database_url == "sqlite:///./medtrace.db"  # type: ignore[call-arg]
+
+
+def test_public_host_with_default_secrets_shows_setup_page(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from medtrace.config import Settings
+    from medtrace.main import create_app
+
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'x.db'}", public_deployment=True, _env_file=None
+    )  # type: ignore[call-arg]
+    with TestClient(create_app(settings)) as c:
+        page = c.get("/p/DEM0000001")
+        assert page.status_code == 503
+        assert "MEDTRACE_SIGNING_KEY" in page.text and "MEDTRACE_STAFF_PIN" in page.text
+    assert not (tmp_path / "x.db").exists()  # nothing touched before setup
+
+
+def test_lan_ip_is_an_address() -> None:
+    from medtrace.__main__ import lan_ip
+
+    assert lan_ip().count(".") == 3

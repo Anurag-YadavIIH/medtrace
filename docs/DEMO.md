@@ -1,9 +1,9 @@
 # Demo script: MedTrace for a manager (10 minutes)
 
 You need: the live link, the staff PIN, a laptop for the projector, and your phone.
-Before the meeting, open the link once (a free server sleeps when idle and takes about a
-minute to wake), sign in, and print or show the demo stickers from **Dashboard > PCM-DEMO-01
-> Stickers**.
+Before the meeting, open the link once, sign in, and print or show the demo stickers from
+**Dashboard > PCM-DEMO-01 > Stickers**. No internet at the venue? Run it on your laptop with
+`python -m medtrace --lan` and keep the phone on the same Wi-Fi.
 
 ## 1. The problem (1 minute)
 
@@ -43,9 +43,8 @@ Batch numbers get skipped. When CDSCO recalls a batch, we cannot tell which pati
 
 ## What to say about scaling up
 
-* This demo runs on a free server: it sleeps after 15 minutes idle and its database resets
-  when it restarts. Demo stock (IDs `DEM0000001` onward) is recreated every time, so the
-  demo stickers keep working.
+* This demo runs on Vercel's free plan with a free Neon Postgres database: data is shared live
+  across every phone. The first request after a quiet spell is a little slower.
 * Commercial version: paid always-on server and managed PostgreSQL, a thermal label printer
   and USB scanners, per-user logins, and automatic import of CDSCO recall lists. See the cost
   estimate and `docs/ARCHITECTURE.md` section 7.
